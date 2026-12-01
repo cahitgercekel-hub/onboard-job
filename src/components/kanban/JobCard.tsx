@@ -63,7 +63,9 @@ export function JobCard({ job, onClick, onArchive: _onArchive, onDelete, overlay
       className={cn(
         "group surface-card p-3 transition-shadow hover:shadow-md select-none",
         "touch-pan-x md:touch-none",
-        overlay ? "cursor-grabbing" : "cursor-pointer md:cursor-grab md:active:cursor-grabbing",
+        // The OS pointer has a strong outline and follows the OS cursor size; the browser's own
+        // "grab" bitmap is thin and disappears on white cards (seen on Windows Chrome).
+        overlay ? "cursor-grabbing" : "cursor-pointer md:active:cursor-grabbing",
         alarm === "warn" && "ring-1 ring-warning/50",
         alarm === "danger" && "ring-1 ring-destructive/60",
         overlay && "shadow-lg ring-1 ring-accent/40"
