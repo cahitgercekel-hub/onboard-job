@@ -202,7 +202,7 @@ export function ApiTokensSection() {
 
           <DialogFooter>
             {newToken ? (
-              <Button onClick={() => setCreateOpen(false)}>Done</Button>
+              <Button onClick={() => setCreateOpen(false)}>I've copied it, close</Button>
             ) : (
               <>
                 <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>

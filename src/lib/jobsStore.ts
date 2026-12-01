@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth";
 import type { Job, JobStatus, ApplicationType, Industry, WorkModel, ArchiveType } from "./types";
 import { STATUS_ORDER, APPLICATION_TYPES, INDUSTRIES, WORK_MODELS } from "./types";
 import { toast } from "sonner";
+import { userMessage } from "@/lib/userError";
 
 const LEGACY_KEY = "jat.jobs.v1";
 const MIGRATED_FLAG = "jat.migrated.v1";
@@ -125,7 +126,7 @@ async function migrateLegacyIfNeeded(userId: string) {
   const { error } = await supabase.from("jobs").insert(inserts);
   if (error) {
     console.error("Legacy migration failed:", error);
-    toast.error("Couldn't import your local jobs — see console.");
+    toast.error("Couldn't move the jobs saved in this browser to your account. They are still in this browser; reload the page to try again.");
     return;
   }
   localStorage.removeItem(LEGACY_KEY);
@@ -374,7 +375,7 @@ export function useJobs() {
       .select()
       .single();
     if (error) {
-      toast.error(error.message);
+      toast.error(await userMessage(error, "Couldn't add the job. Please try again."));
       return null;
     }
     const j = rowToJob(row as JobRow);
@@ -384,12 +385,12 @@ export function useJobs() {
 
   const updateJob = useCallback(async (id: string, patch: Partial<Job>) => {
     const { error } = await supabase.from("jobs").update(patchToUpdate(patch) as any).eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(await userMessage(error, "Couldn't save your change. Please try again."));
   }, []);
 
   const removeJob = useCallback(async (id: string) => {
     const { error } = await supabase.from("jobs").delete().eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(await userMessage(error, "Couldn't save your change. Please try again."));
   }, []);
 
   const moveJob = useCallback(async (id: string, status: JobStatus) => {
@@ -409,7 +410,7 @@ export function useJobs() {
       patch.rejected_at = new Date().toISOString();
     }
     const { error } = await supabase.from("jobs").update(patch as any).eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(await userMessage(error, "Couldn't save your change. Please try again."));
   }, [jobs]);
 
   const setRejection = useCallback(async (id: string, tag: string, reason?: string) => {
@@ -428,7 +429,7 @@ export function useJobs() {
       .from("jobs")
       .update(update as any)
       .eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(await userMessage(error, "Couldn't save your change. Please try again."));
   }, [jobs]);
 
   const archiveJob = useCallback(async (
@@ -449,7 +450,7 @@ export function useJobs() {
         previous_status: previous && previous !== "archived" ? previous : null,
       } as any)
       .eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(await userMessage(error, "Couldn't save your change. Please try again."));
   }, [jobs]);
 
   /** `status` overrides the stored previous status (Undo passes it, since its job snapshot predates the archive). */
@@ -466,7 +467,7 @@ export function useJobs() {
         archived_at: null,
       } as any)
       .eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(await userMessage(error, "Couldn't save your change. Please try again."));
   }, [jobs]);
 
   return { jobs, addJob, updateJob, removeJob, moveJob, archiveJob, unarchiveJob, setRejection };

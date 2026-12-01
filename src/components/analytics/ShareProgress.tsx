@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { MilestoneCard, type Milestone } from "./MilestoneCard";
 import type { Job } from "@/lib/types";
 import { toast } from "sonner";
+import { userMessage } from "@/lib/userError";
 
 interface Props {
   jobs: Job[];
@@ -108,7 +109,7 @@ export function ShareProgress({ jobs, funnelRef }: Props) {
       if (!blob) throw new Error("Couldn't capture image");
       await shareOrDownload(blob, `onboard-funnel-${Date.now()}.png`, "My job-search funnel from ONboard 📊");
     } catch (e: any) {
-      toast.error(e?.message || "Share failed");
+      toast.error(await userMessage(e, "Couldn't create the image. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -127,7 +128,7 @@ export function ShareProgress({ jobs, funnelRef }: Props) {
       await shareOrDownload(blob, `onboard-milestone-${Date.now()}.png`, milestone.headline);
       setMilestoneOpen(false);
     } catch (e: any) {
-      toast.error(e?.message || "Share failed");
+      toast.error(await userMessage(e, "Couldn't create the image. Please try again."));
     } finally {
       setBusy(false);
     }

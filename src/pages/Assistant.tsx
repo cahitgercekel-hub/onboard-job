@@ -42,10 +42,7 @@ async function runStructured<T>(tool: Tool, payload: Record<string, unknown>): P
     return demoToolResult(tool, payload) as T;
   }
   const { data, error } = await supabase.functions.invoke("career-assistant", { body: { tool, payload } });
-  if (error) {
-    const msg = (error as any)?.context?.error || error.message;
-    throw new Error(typeof msg === "string" ? msg : "AI request failed");
-  }
+  if (error) throw new Error(await userMessage(error, "The AI request didn't go through. Please try again in a moment."));
   if ((data as any)?.error) throw new Error((data as any).error);
   if ((data as any)?.structured) return (data as any).structured as T;
   return (data as { content: string }).content;
@@ -890,6 +887,7 @@ export function CvAnalyzer() {
 // The legacy /assistant tabbed page has been split into per-tool routes.
 // This default export now just redirects to the Career Chat landing page.
 import { Navigate } from "react-router-dom";
+import { userMessage } from "@/lib/userError";
 
 export default function Assistant() {
   return <Navigate to="/assistant/chat" replace />;

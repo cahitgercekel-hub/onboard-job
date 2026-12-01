@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/db";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
+import { userMessage } from "@/lib/userError";
 
 export interface CvVersion {
   id: string;
@@ -76,7 +77,7 @@ export function useCvVersions() {
       .select()
       .single();
     if (error) {
-      toast.error(error.message);
+      toast.error(await userMessage(error, "Couldn't add the CV version. Please try again."));
       return null;
     }
     return rowToVersion(data as Row);
@@ -84,12 +85,12 @@ export function useCvVersions() {
 
   const updateVersion = useCallback(async (id: string, patch: { name?: string; notes?: string | null }) => {
     const { error } = await supabase.from("cv_versions").update(patch).eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(await userMessage(error, "Couldn't save your change. Please try again."));
   }, []);
 
   const removeVersion = useCallback(async (id: string) => {
     const { error } = await supabase.from("cv_versions").delete().eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(await userMessage(error, "Couldn't save your change. Please try again."));
   }, []);
 
   return { versions, loading, addVersion, updateVersion, removeVersion };

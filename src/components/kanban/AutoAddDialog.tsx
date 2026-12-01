@@ -21,6 +21,7 @@ import {
   type WorkModel,
   type Job,
 } from "@/lib/types";
+import { userMessage } from "@/lib/userError";
 
 interface Props {
   open: boolean;
@@ -93,7 +94,7 @@ export function AutoAddDialog({ open, onOpenChange, onExtracted }: Props) {
       toast.success(isDemo() ? t("ux.demo.autoFilled") : "Job auto-filled — review and save.");
       onOpenChange(false);
     } catch (e: any) {
-      toast.error(e.message || "Auto-add failed");
+      toast.error(await userMessage(e, "Couldn't read the job posting. Check the pasted text and try again, or add the job manually."));
     } finally {
       setLoading(false);
     }

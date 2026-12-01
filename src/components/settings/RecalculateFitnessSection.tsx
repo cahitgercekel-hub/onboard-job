@@ -6,6 +6,7 @@ import { supabase } from "@/lib/db";
 import { useAiAccess } from "@/lib/aiAccess";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
+import { userMessage } from "@/lib/userError";
 
 export function RecalculateFitnessSection() {
   const { user } = useAuth();
@@ -56,7 +57,7 @@ export function RecalculateFitnessSection() {
       if (fail === 0) toast.success(`Recalculated fitness for ${ok} job${ok === 1 ? "" : "s"}.`);
       else toast.warning(`Done. ${ok} succeeded, ${fail} failed.`);
     } catch (e: any) {
-      toast.error(e?.message || "Recalculation failed");
+      toast.error(await userMessage(e, "Couldn't recalculate the scores. Please try again."));
     } finally {
       setRunning(false);
     }

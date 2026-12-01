@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { previewCsvImport, importJobs, type ImportPreview } from "@/lib/jobsStore";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { userMessage } from "@/lib/userError";
 
 interface Props {
   open: boolean;
@@ -37,7 +38,7 @@ export function ImportCsvDialog({ open, onOpenChange }: Props) {
       reset();
       onOpenChange(false);
     } catch (e: any) {
-      toast.error(e?.message || "Import failed");
+      toast.error(await userMessage(e, "Couldn't import the file. Check that it is the CSV exported from ONboard and try again."));
     }
   };
 

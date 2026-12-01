@@ -16,6 +16,7 @@ import { buildSkillStats, prettySkill, topMissingSkills, type SkillStat } from "
 import type { Job } from "@/lib/types";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { userMessage } from "@/lib/userError";
 
 interface Props {
   jobs: Job[];
@@ -91,7 +92,7 @@ export function SkillHeatmap({ jobs }: Props) {
       setSummary(s?.summary ?? "");
       setBullets(s?.bullets ?? []);
     } catch (e: any) {
-      toast.error(e?.message || "Couldn't optimize CV");
+      toast.error(await userMessage(e, "Couldn't generate CV suggestions. Please try again in a moment."));
       setOpen(false);
     } finally {
       setBusy(false);

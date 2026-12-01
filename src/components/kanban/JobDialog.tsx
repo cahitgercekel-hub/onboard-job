@@ -28,6 +28,7 @@ import { LocationCombobox } from "@/components/kanban/location-combobox";
 import { useCvVersions } from "@/lib/cvVersionsStore";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { toast } from "sonner";
+import { userMessage } from "@/lib/userError";
 import {
   APPLICATION_TYPES,
   INDUSTRIES,
@@ -179,7 +180,7 @@ export function JobDialog({ open, onOpenChange, initialStatus = "saved", job, dr
       const score = res && typeof res === "object" && "score" in res ? String(res.score) : "";
       toast.success(`Fitness score: ${score}`);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Couldn't score this job");
+      toast.error(await userMessage(err, "Couldn't score this job. Please try again in a moment."));
     } finally {
       setScoring(false);
     }
@@ -447,7 +448,7 @@ export function JobDialog({ open, onOpenChange, initialStatus = "saved", job, dr
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="ai" size="sm" className="h-8 px-2.5 text-xs" disabled={scoring || !v.jobDescription.trim()} onClick={calculateFitness}>
                   {scoring ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                  {t("assistant.cv.analyze")}
+                  {t("ux.job.scoreMatch", { defaultValue: "Calculate match score" })}
                 </Button>
                 <Button type="button" variant="ai" size="sm" className="h-8 px-2.5 text-xs" onClick={() => setCoverOpen(true)}>
                   <Mail className="h-3.5 w-3.5" />
@@ -457,6 +458,11 @@ export function JobDialog({ open, onOpenChange, initialStatus = "saved", job, dr
             )}
           </div>
           <Textarea id="jd" rows={10} className="min-h-[200px]" value={v.jobDescription} onChange={(e) => set("jobDescription", e.target.value)} placeholder="Paste the JD here — used for AI Fitness Score & Interview Prep…" />
+          {job && !v.jobDescription.trim() && (
+            <p className="text-xs text-muted-foreground">
+              {t("ux.job.scoreNeedsJd", { defaultValue: "Paste the job description to calculate a match score." })}
+            </p>
+          )}
           {fitReasoning && (
             <div className="flex gap-3 rounded-md border border-border bg-muted/30 p-3">
               <FitnessRing score={fitScore} size={44} stroke={5} />

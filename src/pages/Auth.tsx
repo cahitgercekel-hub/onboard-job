@@ -19,6 +19,7 @@ import { usePrefs } from "@/lib/preferences";
 import { LANGUAGES } from "@/lib/i18n";
 import { WelcomeTour, hasSeenWelcome } from "@/components/shared/welcome-tour";
 import { toast } from "sonner";
+import { userMessageSync } from "@/lib/userError";
 
 export default function AuthPage() {
   const { t } = useTranslation();
@@ -91,7 +92,7 @@ export default function AuthPage() {
         toast.success("Welcome back!");
       }
     } catch (err: any) {
-      toast.error(err?.message || "Authentication failed");
+      toast.error(userMessageSync(err, "Couldn't sign you in. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -105,7 +106,7 @@ export default function AuthPage() {
       });
       if (result.error) throw new Error((result.error as any)?.message || "Google sign-in failed");
     } catch (err: any) {
-      toast.error(err?.message || "Google sign-in failed");
+      toast.error(userMessageSync(err, "Google sign-in didn't finish. Please try again."));
     } finally {
       setBusy(false);
     }
